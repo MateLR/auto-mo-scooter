@@ -10,7 +10,7 @@ from prepare import DATA, FEATURES
 
 OUT = Path("runs")
 NAME = "scooter"
-mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "sqlite:////app/runs/mlflow.db"))
+mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "sqlite:////app/runs/registry.db"))
 
 
 def check():
@@ -45,8 +45,8 @@ def register(info):
         with mlflow.start_run(run_name=stage):
             mlflow.log_metrics(metrics)
             mlflow.log_param("algorithm", type(model).__name__)
-            result = mlflow.sklearn.log_model(model, "model", registered_model_name=NAME)
-            version = result.registered_model_version
+            result = mlflow.sklearn.log_model(model, "model")
+            version = mlflow.register_model(result.model_uri, NAME).version
             client.transition_model_version_stage(NAME, version, stage, archive_existing_versions=True)
             return version
 
@@ -56,3 +56,5 @@ def register(info):
         save(base, "Production", {"reference_f1": f1_score(ref.target, base.predict(ref[FEATURES]))})
     return {"version": save(joblib.load(OUT / "candidate.pkl"), "Staging",
                             {"holdout_f1": info["f1"]})}
+
+

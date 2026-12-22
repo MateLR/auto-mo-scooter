@@ -38,7 +38,7 @@ services:
   mlflow:
     image: scooter-local
     volumes: *files
-    command: mlflow ui --host 0.0.0.0 --backend-store-uri sqlite:////app/runs/mlflow.db
+    command: mlflow ui --host 0.0.0.0 --backend-store-uri sqlite:////app/runs/registry.db
     ports: ["127.0.0.1:5002:5000"]
   api:
     image: scooter-local
@@ -47,5 +47,6 @@ services:
     ports: ['127.0.0.1:5000:5000']
 volumes:
   airflow_home:
+
 
 
