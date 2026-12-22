@@ -14,3 +14,29 @@ services:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./alerts.yml:/etc/prometheus/alerts.yml:ro
     ports: ["127.0.0.1:9090:9090"]
+  worker:
+    image: scooter-local
+    volumes: &files
+      - ./data:/app/data
+      - ./runs:/app/runs
+    environment:
+      KS_LIMIT: ${KS_LIMIT:-0.2}
+      MIN_F1: ${MIN_F1:-0.55}
+    command: python worker.py
+  airflow:
+    image: apache/airflow:2.10.5-python3.11
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+    volumes:
+      - ./dags:/opt/airflow/dags:ro
+      - airflow_home:/opt/airflow
+    command: bash -c "airflow db migrate && airflow dags test scooter 2024-09-01"
+    depends_on: [worker]
+  mlflow:
+    image: scooter-local
+    volumes: *files
+    command: mlflow ui --host 0.0.0.0 --backend-store-uri sqlite:////app/runs/mlflow.db
+    ports: ["127.0.0.1:5002:5000"]
+volumes:
+  airflow_home:
