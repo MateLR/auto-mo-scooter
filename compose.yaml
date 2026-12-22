@@ -38,5 +38,11 @@ services:
     volumes: *files
     command: mlflow ui --host 0.0.0.0 --backend-store-uri sqlite:////app/runs/mlflow.db
     ports: ["127.0.0.1:5002:5000"]
+  api:
+    image: scooter-local
+    volumes: *files
+    command: python app.py
+    ports: ['127.0.0.1:5000:5000']
 volumes:
   airflow_home:
+
