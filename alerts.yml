@@ -1,0 +1,11 @@
+groups:
+  - name: quality
+    rules:
+      - alert: LowScooterF1
+        expr: scooter_f1 < 0.65
+        for: 30s
+        annotations:
+          summary: "F1 ниже 0.65"
+      - alert: MonitorDown
+        expr: up{job="scooter"} == 0
+        for: 2m
