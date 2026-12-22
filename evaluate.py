@@ -27,7 +27,7 @@ def evaluate():
         # Условная стоимость пропуска возврата и ложного прогноза
         loss = 2 * ((y == 1) & (p == 0)) + 1 * ((y == 0) & (p == 1))
         losses.append(loss)
-        result[arm] = dict(version=str(part.version.iloc[0]), n=len(y),
+        result[arm] = dict(version=str(int(part.version.iloc[0])), n=len(y),
                            accuracy=accuracy_score(y, p), precision=precision_score(y, p),
                            recall=recall_score(y, p), f1=f1_score(y, p),
                            auc=roc_auc_score(y, part.prob), loss=loss.mean(),
@@ -48,3 +48,4 @@ def evaluate():
 
 if __name__ == "__main__":
     evaluate()
+

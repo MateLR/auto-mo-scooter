@@ -36,6 +36,8 @@ def predict():
     df = pd.DataFrame(body if isinstance(body, list) else [body])
     df["arm"] = df.party_rk.map(group)
     versions = {v.current_stage: v.version for v in MlflowClient().get_latest_versions(NAME)}
+    if "Staging" not in versions and "Production" in versions:
+        df["arm"] = "A"
     for arm, part in df.groupby("arm"):
         stage = "Production" if arm == "A" else "Staging"
         if stage not in versions:
@@ -54,3 +56,4 @@ def predict():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", threaded=False)
+
